@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineHub - Главная</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🎬 CineHub</h1>
+        </div>
+    </header>
+
+    <main class="container" style="text-align: center; margin-top: 50px; padding: 20px;">
+        <h1 style="font-size: 2.5em; margin-bottom: 30px;">Добро пожаловать</h1>
+        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
+            <button id="loginBtn" onclick="netlifyIdentity.open('login')" class="control-button">Войти в аккаунт</button>
+            <button id="logoutBtn" onclick="netlifyIdentity.logout()" class="control-button" style="display:none;">Выйти из аккаунта</button>
+            <a href="movies.html" class="control-button" style="text-decoration:none; display: inline-block;">К фильмам</a>
+        </div>
+    </main>
+
+    <script>
+        function updateAuthUI(user) {
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            if (user) {
+                // Убираем кнопку входа, показываем выход
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+            } else {
+                // Показываем кнопку входа для гостя
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        // 1. Инициализация при загрузке
+        netlifyIdentity.on('init', user => {
+            updateAuthUI(user);
+        });
+
+        // 2. Событие входа
+        netlifyIdentity.on('login', user => {
+            updateAuthUI(user);
+            netlifyIdentity.close();
+            console.log("Успешный вход:", user.email);
+        });
+
+        // 3. Событие выхода
+        netlifyIdentity.on('logout', () => {
+            updateAuthUI(null);
+            console.log("Выход из аккаунта");
+        });
+    </script>
+</body>
+</html>

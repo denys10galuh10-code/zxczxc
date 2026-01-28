@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  functions = "netlify/functions"
+  publish = "."
+
+[context.production]
+  environment = { SUPABASE_URL = "", SUPABASE_KEY = "" }
+
+[context.dev]
+  environment = { SUPABASE_URL = "", SUPABASE_KEY = "" }

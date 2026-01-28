@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - CineHub</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="referrer" content="no-referrer">
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="movies.html" class="logo-link">
+                <h1 class="logo">🎬 CineHub</h1>
+            </a>
+            <p class="tagline">Лучшие фильмы на одном сайте</p>
+            <div class="header-controls">
+                <button id="themeToggle" class="control-button">🌙</button>
+                <button id="loginButton" class="control-button">Войти</button>
+                <button id="registerButton" class="control-button">Регистрация</button>
+                <button id="profileButton" class="control-button" style="display:none;">Профиль</button>
+                <span id="userInfo" style="display:none; cursor:pointer;"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Профиль пользователя -->
+        <div class="user-profile-section" id="userProfileSection" style="display:none;">
+            <h2 class="section-title">👤 Мой профиль</h2>
+            <div class="profile-edit-form">
+                <div class="profile-avatar-container">
+                    <img id="userAvatar" src="https://via.placeholder.com/100?text=Аватар" alt="Аватар" class="profile-avatar">
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+                    <button id="changeAvatarBtn" class="control-button">Изменить аватарку</button>
+                </div>
+                <div class="profile-info-form">
+                    <div class="form-group">
+                        <label for="nicknameInput">Никнейм:</label>
+                        <input type="text" id="nicknameInput" placeholder="Введите никнейм" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="emailDisplay">Email:</label>
+                        <input type="text" id="emailDisplay" readonly>
+                    </div>
+                    <button id="saveProfileBtn" class="control-button">Сохранить профиль</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📺 История просмотра</h2>
+        <div id="historyList" class="profile-list"></div>
+        <h2 class="section-title">⭐ Избранные фильмы</h2>
+        <div id="favoritesList" class="profile-list"></div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 CineHub - Ваш персональный кинотеатр</p>
+    </footer>
+
+    <script>
+        // Список фильмов по ID для удобства поиска:
+        // 9: Аватар
+        // 21: Бэтмен
+        // 30: Вдова
+        // 10: Властелин колец: Братство кольца
+        // 13: Гарри Поттер и философский камень
+        // 7: Гладиатор
+        // 17: Джокер
+        // 19: Дюна
+        // 11: Звездные войны: Новая надежда
+        // 1: Интерстеллар
+        // 26: Капитан Америка: Первый мститель
+        // 38: Логан
+        // 2: Матрица
+        // 16: Мстители
+        // 3: Начало
+        // 12: Пираты Карибского моря
+        // 6: Пятый элемент
+        // 8: Престиж
+        // 15: Титаник
+        // 20: Топ Ган: Мэверик
+        // 27: Тор: Рагнарёк
+        // 4: Тёмный рыцарь
+        // 43: Флэш
+        // 5: Форрест Гамп
+        // 33: Человек-паук: Возвращение домой
+        // 18: Человек-паук: Нет пути домой
+        // 31: Шанг-Чи и легенда десяти колец
+        // Список фильмов с описанием, постерами и категориями
+        const movies = [
+            {
+                id: 9,
+                title: "Аватар",
+                description: "Эпическая история о планете Пандора и её обитателях",
+                poster: "https://i.ebayimg.com/images/g/9cAAAOSwy8xir7bm/s-l1600.webp",
+                url: "https://www.youtube.com/embed/5PSNL1qE6VY",
+                categories: ['all', 'top', 'popular'],
+                imdb: 7.8,
+                kinopoisk: 8.0,
+                siteRating: 8.2
+            },
+            {
+                id: 21,
+                title: "Бэтмен",
+                description: "Темный рыцарь возвращается",
+                poster: "https://upload.wikimedia.org/wikipedia/en/f/ff/The_Batman_%28film%29_poster.jpg",
+                url: "https://www.youtube.com/embed/mqqft2x_Aa4",
+                categories: ['all', 'new', 'rating'],
+                imdb: 7.8,
+                kinopoisk: 7.9,
+                siteRating: 8.0
+            },
+            {
+                id: 30,
+                title: "Вдова",
+                description: "Шпионка с тёмным прошлым",
+                poster: "https://upload.wikimedia.org/wikipedia/en/e/e9/Black_Widow_%282021_film%29_poster.jpg",
+                url: "https://www.youtube.com/embed/ybji16u608U",
+                categories: ['all', 'new', 'popular'],
+                imdb: 6.7,
+                kinopoisk: 6.9,
+                siteRating: 6.8
+            },
+            {
+                id: 10,
+                title: "Властелин колец: Братство кольца",
+                description: "Фэнтези-эпопея о путешествии хоббита",
+                poster: "https://image.tmdb.org/t/p/original/iZTDPQYgr3rhL7hPIYFt17ATp8.jpg",
+                url: "https://www.youtube.com/embed/V75dMMIW2B4",
+                categories: ['all', 'top', 'rating'],
+                imdb: 8.8,
+                kinopoisk: 8.6,
+                siteRating: 8.9
+            },
+            {
+                id: 13,
+                title: "Гарри Поттер и философский камень",
+                description: "Начало волшебных приключений юного волшебника",
+                poster: "https://upload.wikimedia.org/wikipedia/en/7/7a/Harry_Potter_and_the_Philosopher%27s_Stone_banner.jpg",
+                url: "https://www.youtube.com/embed/VyHV0BRtdxo",
+                categories: ['all', 'new', 'popular'],
+                imdb: 7.6,
+                kinopoisk: 8.0,
+                siteRating: 7.9
+            },
+            {
+                id: 7,
+                title: "Гладиатор",
+                description: "Драматический эпос о восстании гладиатора против Римской империи",
+                poster: "https://upload.wikimedia.org/wikipedia/ru/f/fe/Gladiatorteaser.jpg",
+                url: "https://www.youtube.com/embed/owK1qxDsel8",
+                categories: ['all', 'new', 'rating'],
+                imdb: 8.5,
+                kinopoisk: 8.2,
+                siteRating: 8.5
+            },
+            {
+                id: 17,
+                title: "Джокер",
+                description: "История происхождения известного злодея",
+                poster: "https://upload.wikimedia.org/wikipedia/en/e/e1/Joker_%282019_film%29_poster.jpg",
+                url: "https://www.youtube.com/embed/zAGVQLHvwOY",
+                categories: ['all', 'new', 'rating'],
+                imdb: 8.4,
+                kinopoisk: 8.2,
+                siteRating: 8.5
+            },
+            {
+                id: 19,
+                title: "Дюна",
+                description: "Эпическая сага о пустынной планете",
+                poster: "https://upload.wikimedia.org/wikipedia/en/8/8e/Dune_%282021_film%29.jpg",
+                url: "https://www.youtube.com/embed/n9xhJrPXop4",
+                categories: ['all', 'new', 'rating'],
+                imdb: 8.0,
+                kinopoisk: 7.8,
+                siteRating: 8.1
+            },
+            {
+                id: 11,
+                title: "Звездные войны: Новая надежда",
+                description: "Классическая космическая опера",
+                poster: "https://upload.wikimedia.org/wikipedia/en/8/87/StarWarsMoviePoster1977.jpg",
+                url: "https://www.youtube.com/embed/vZ734NWnAHA",
+                categories: ['all', 'top', 'popular'],
+                imdb: 8.6,
+                kinopoisk: 8.2,
+                siteRating: 8.5
+            },
+            {
+                id: 1,
+                title: "Интерстеллар",
+                description: "Эпическая история путешествия через чёрную дыру в поисках нового дома человечества",
+                poster: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg",
+                url: "https://www.youtube.com/embed/cGzouEQfqFo",
+                categories: ['all', 'top', 'popular', 'rating'],
+                imdb: 8.6,
+                kinopoisk: 8.2,
+                siteRating: 9.0
+            },
+            {
+                id: 26,
+                title: "Капитан Америка: Первый мститель",
+                description: "Рождение героя во времена войны",
+                poster: "https://upload.wikimedia.org/wikipedia/en/3/37/Captain_America_The_First_Avenger_poster.jpg",
+                url: "https://www.youtube.com/embed/JerVrbLldXw",
+                categories: ['all', 'top'],
+                imdb: 6.9,
+                kinopoisk: 7.2,
+                siteRating: 7.0
+            },
+            {
+                id: 38,
+                title: "Логан",
+                description: "Последняя миссия Росомахи",
+                poster: "https://upload.wikimedia.org/wikipedia/en/3/37/Logan_2017_poster.jpg",
+                url: "https://www.youtube.com/embed/Div0iP65aZo",
+                categories: ['all', 'top', 'rating'],
+                imdb: 8.1,
+                kinopoisk: 8.0,
+                siteRating: 8.2
+            },
+            {
+                id: 2,
+                title: "Матрица",
+                description: "Киберпанк-триллер о реальности, которая может быть иллюзией",
+                poster: "https://upload.wikimedia.org/wikipedia/ru/9/9d/Matrix-DVD.jpg",
+                url: "https://www.youtube.com/embed/vKQi3bBA1y8",
+                categories: ['all', 'top', 'popular', 'rating'],
+                imdb: 8.7,
+                kinopoisk: 8.4,
+                siteRating: 8.7
+            },
+            {
+                id: 16,
+                title: "Мстители",
+                description: "Супергерои объединяются против угрозы",
+                poster: "https://upload.wikimedia.org/wikipedia/en/8/8a/The_Avengers_%282012_film%29_poster.jpg",
+                url: "https://www.youtube.com/embed/eOrNdBpGMv8",
+                categories: ['all', 'top', 'popular'],
+                imdb: 8.0,
+                kinopoisk: 7.9,
+                siteRating: 8.2
+            },
+            {
+                id: 3,
+                title: "Начало",
+                description: "Сложный триллер о воровстве идей из сознания людей во время сна",
+                poster: "https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg",
+                url: "https://www.youtube.com/embed/YoHD3t-6hvg",
+                categories: ['all', 'top', 'rating'],
+                imdb: 8.8,
+                kinopoisk: 8.5,
+                siteRating: 8.8
+            },
+            {
+                id: 12,
+                title: "Пираты Карибского моря",
+                description: "Приключения капитана Джека Воробья",
+                poster: "https://ru-images.kinorium.com/movie/1080/256936.jpg?1678574054",
+                url: "https://www.youtube.com/embed/naQr0uTrH_s",
+                categories: ['all', 'popular'],
+                imdb: 8.0,
+                kinopoisk: 7.8,
+                siteRating: 8.1
+            },
+            {
+                id: 6,
+                title: "Пятый элемент",
+                description: "Научно-фантастический боевик о защите Земли от уничтожения",
+                poster: "https://upload.wikimedia.org/wikipedia/uk/1/10/Fifth_element%281997%29.jpg",
+                url: "https://www.youtube.com/embed/fYzV3t-6hvg",
+                categories: ['all', 'top', 'popular'],
+                imdb: 7.5,
+                kinopoisk: 7.2,
+                siteRating: 7.6
+            },
+            {
+                id: 8,
+                title: "Престиж",
+                description: "Мистический триллер о двух магах и их смертельном противостоянии",
+                poster: "https://upload.wikimedia.org/wikipedia/en/d/d2/Prestige_poster.jpg",
+                url: "https://www.youtube.com/embed/M7lc1BCxL00",
+                categories: ['all', 'new', 'popular', 'rating'],
+                imdb: 8.5,
+                kinopoisk: 8.3,
+                siteRating: 8.5
+            },
+            {
+                id: 15,
+                title: "Титаник",
+                description: "Романтическая драма на фоне кораблекрушения",
+                poster: "https://upload.wikimedia.org/wikipedia/en/1/18/Titanic_%281997_film%29_poster.png",
+                url: "https://www.youtube.com/embed/kVrqfYjkTdQ",
+                categories: ['all', 'top', 'popular'],
+                imdb: 7.8,
+                kinopoisk: 8.1,
+                siteRating: 8.0
+            },
+            {
+                id: 20,
+                title: "Топ Ган: Мэверик",
+                description: "Продолжение легендарного фильма о пилотах",
+                poster: "https://upload.wikimedia.org/wikipedia/en/1/13/Top_Gun_Maverick_Poster.jpg",
+                url: "https://www.youtube.com/embed/qSqVVswa420",
+                categories: ['all', 'new', 'popular'],
+                imdb: 8.3,
+                kinopoisk: 8.1,
+                siteRating: 8.4
+            },
+            {
+                id: 27,
+                title: "Тор: Рагнарёк",
+                description: "Бог грома в космическом приключении",
+                poster: "https://upload.wikimedia.org/wikipedia/en/7/7d/Thor_Ragnarok_poster.jpg",
+                url: "https://www.youtube.com/embed/ue80QwXMRHg",
+                categories: ['all', 'top', 'popular'],
+                imdb: 7.9,
+                kinopoisk: 7.8,
+                siteRating: 8.0
+            },
+            {
+                id: 4,
+                title: "Тёмный рыцарь",
+                description: "Классический супергеройский фильм о Бэтмене и его противостоянии Джокеру",
+                poster: "https://upload.wikimedia.org/wikipedia/ru/f/f4/%D0%A2%D1%91%D0%BC%D0%BD%D1%8B%D0%B9_%D1%80%D1%8B%D1%86%D0%B0%D1%80%D1%8C_%282008%29_%D0%BF%D0%BE%D1%81%D1%82%D0%B5%D1%80.jpg",
+                url: "https://www.youtube.com/embed/EXeTwQWrcwY",
+                categories: ['all', 'top', 'popular', 'rating'],
+                imdb: 9.0,
+                kinopoisk: 8.7,
+                siteRating: 9.0
+            },
+            {
+                id: 43,
+                title: "Флэш",
+                description: "Самый быстрый человек на Земле",
+                poster: "https://upload.wikimedia.org/wikipedia/en/e/ed/The_Flash_%28film%29_poster.jpg",
+                url: "https://www.youtube.com/embed/bWO9rXtK6eE",
+                categories: ['all', 'new', 'popular'],
+                imdb: 6.7,
+                kinopoisk: 6.9,
+                siteRating: 6.8
+            },
+            {
+                id: 5,
+                title: "Форрест Гамп",
+                description: "Трогательная драма о жизни необычного человека, изменившего историю",
+                poster: "https://upload.wikimedia.org/wikipedia/en/6/67/Forrest_Gump_poster.jpg",
+                url: "https://www.youtube.com/embed/bIlAlbJ4B9Q",
+                categories: ['all', 'new', 'popular'],
+                imdb: 8.8,
+                kinopoisk: 8.3,
+                siteRating: 8.8
+            },
+            {
+                id: 33,
+                title: "Человек-паук: Возвращение домой",
+                description: "Подросток в костюме паука",
+                poster: "https://upload.wikimedia.org/wikipedia/en/f/f9/Spider-Man_Homecoming_poster.jpg",
+                url: "https://www.youtube.com/embed/n9DwoQ7HWvI",
+                categories: ['all', 'new', 'popular'],
+                imdb: 7.4,
+                kinopoisk: 7.6,
+                siteRating: 7.5
+            },
+            {
+                id: 18,
+                title: "Человек-паук: Нет пути домой",
+                description: "Паутина судеб переплетается",
+                poster: "https://upload.wikimedia.org/wikipedia/en/0/00/Spider-Man_No_Way_Home_poster.jpg",
+                url: "https://www.youtube.com/embed/JfVOs4VSpmA",
+                categories: ['all', 'new', 'popular'],
+                imdb: 8.2,
+                kinopoisk: 8.0,
+                siteRating: 8.3
+            },
+            {
+                id: 31,
+                title: "Шанг-Чи и легенда десяти колец",
+                description: "Мастер боевых искусств против древнего зла",
+                poster: "https://upload.wikimedia.org/wikipedia/en/7/74/Shang-Chi_and_the_Legend_of_the_Ten_Rings_poster.jpeg",
+                url: "https://www.youtube.com/embed/8YjFbMbfXaQ",
+                categories: ['all', 'new', 'popular'],
+                imdb: 7.4,
+                kinopoisk: 7.6,
+                siteRating: 7.5
+            }
+        ];
+
+        // Тема
+        function initTheme() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            document.body.classList.toggle('light-theme', theme === 'light');
+            updateThemeButton();
+        }
+
+        function toggleTheme() {
+            const isLight = document.body.classList.toggle('light-theme');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            updateThemeButton();
+        }
+
+        function updateThemeButton() {
+            const button = document.getElementById('themeToggle');
+            const isLight = document.body.classList.contains('light-theme');
+            button.textContent = isLight ? '☀️' : '🌙';
+        }
+
+        // Аутентификация
+        let currentUser = null;
+
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginButton');
+            const registerBtn = document.getElementById('registerButton');
+            const profileBtn = document.getElementById('profileButton');
+            const userInfo = document.getElementById('userInfo');
+
+            if (currentUser) {
+                loginBtn.textContent = 'Выйти';
+                loginBtn.onclick = logout;
+                registerBtn.style.display = 'none';
+                profileBtn.style.display = 'inline-block';
+                userInfo.style.display = 'inline';
+                userInfo.textContent = `Привет, ${currentUser.username}!`;
+            } else {
+                loginBtn.textContent = 'Войти';
+                loginBtn.onclick = showLoginModal;
+                registerBtn.style.display = 'inline-block';
+                profileBtn.style.display = 'none';
+                userInfo.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            window.location.href = 'movies.html';
+        }
+
+        function login() {
+            // Аналогично
+        }
+
+        function register() {
+            // Аналогично
+        }
+
+        async function loadProfile() {
+            const user = netlifyIdentity.currentUser();
+            if (!user) {
+                window.location.href = 'movies.html';
+                return;
+            }
+
+            // Показываем профиль пользователя
+            document.getElementById('userProfileSection').style.display = 'block';
+
+            // Загружаем данные профиля
+            const profileData = await fetchUserProfile(user.id);
+            const nickname = profileData?.nickname || user.user_metadata?.full_name || user.email.split('@')[0];
+            const avatar = profileData?.avatar || 'https://via.placeholder.com/100?text=Аватар';
+
+            document.getElementById('nicknameInput').value = nickname;
+            document.getElementById('emailDisplay').value = user.email;
+            document.getElementById('userAvatar').src = avatar;
+
+            // Обработчики кнопок профиля
+            document.getElementById('changeAvatarBtn').onclick = () => {
+                document.getElementById('avatarInput').click();
+            };
+
+            document.getElementById('avatarInput').onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const avatarData = event.target.result;
+                        document.getElementById('userAvatar').src = avatarData;
+                        // Сохраняем локально для быстрого отображения
+                        localStorage.setItem(`user_avatar_${user.id}`, avatarData);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            document.getElementById('saveProfileBtn').onclick = async () => {
+                const newNickname = document.getElementById('nicknameInput').value.trim();
+                if (!newNickname) {
+                    alert('Введите никнейм');
+                    return;
+                }
+                
+                const avatarInput = document.getElementById('userAvatar').src;
+                await saveUserProfile(user.id, newNickname, avatarInput);
+                // Также сохраняем локально для быстрого доступа
+                localStorage.setItem(`user_nickname_${user.id}`, newNickname);
+                localStorage.setItem(`user_avatar_${user.id}`, avatarInput);
+                alert('Профиль успешно сохранен!');
+            };
+
+            // Загружаем историю просмотров
+            const history = await fetchWatchHistory(user.id);
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p>Вы еще не смотрели фильмы.</p>';
+            } else {
+                historyList.innerHTML = history.map(item => {
+                    const movieId = item.movie_id;
+                    const movie = movies.find(m => m.id === movieId);
+                    return movie ? `
+                        <div class="profile-item" onclick="window.location.href='player.html?id=${movie.id}'">
+                            <img src="${movie.poster}" alt="${movie.title}" class="profile-poster">
+                            <div>
+                                <h4>${movie.title}</h4>
+                                <p>${movie.description}</p>
+                            </div>
+                        </div>
+                    ` : '';
+                }).join('');
+            }
+
+            // Загружаем избранные фильмы (если реализовано)
+            const favoritesList = document.getElementById('favoritesList');
+            favoritesList.innerHTML = '<p>Функция избранных фильмов скоро будет добавлена.</p>';
+        }
+
+        async function fetchUserProfile(userId) {
+            try {
+                const response = await fetch(`/.netlify/functions/profile?userId=${userId}`);
+                if (!response.ok) return null;
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching profile:', error);
+                return null;
+            }
+        }
+
+        async function saveUserProfile(userId, nickname, avatar) {
+            try {
+                const response = await fetch('/.netlify/functions/profile', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        userId: userId,
+                        nickname: nickname,
+                        avatar: avatar
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to save profile');
+                return await response.json();
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                alert('Ошибка при сохранении профиля');
+            }
+        }
+
+        async function fetchWatchHistory(userId) {
+            try {
+                const response = await fetch(`/.netlify/functions/history?userId=${userId}`);
+                if (!response.ok) return [];
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching history:', error);
+                return [];
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            document.getElementById('registerButton').addEventListener('click', showRegisterModal);
+            document.getElementById('profileButton').addEventListener('click', () => window.location.href = 'profile.html');
+            document.getElementById('userInfo').addEventListener('click', () => window.location.href = 'profile.html');
+
+            // Загружаем профиль при загрузке страницы
+            const user = netlifyIdentity.currentUser();
+            if (user) {
+                loadProfile();
+            }
+        });
+    </script>
+    <script>
+  // Привязываем открытие окна к кнопкам
+  document.getElementById('loginButton').onclick = () => netlifyIdentity.open('login');
+  document.getElementById('registerButton').onclick = () => netlifyIdentity.open('signup');
+
+ // 1. Инициализация при загрузке
+netlifyIdentity.on('init', user => {
+    updateAuthUI(user);
+});
+
+// 2. Событие входа (срабатывает ОДИН РАЗ при логине)
+netlifyIdentity.on('login', user => {
+    updateAuthUI(user);
+    netlifyIdentity.close(); // Просто закрываем окно входа
+    console.log("Успешный вход:", user.email);
+});
+
+// 3. Событие выхода
+netlifyIdentity.on('logout', () => {
+    updateAuthUI(null);
+    console.log("Выход из аккаунта");
+    // При выходе можно перекинуть на главную, это не вызовет цикла
+    window.location.href = 'index.html'; 
+});
+</script>
+<script>
+  // 1. Привязываем кнопки "Войти" и "Регистрация" к окну Netlify
+  const loginBtn = document.getElementById('loginButton');
+  const regBtn = document.getElementById('registerButton');
+  const logoutBtn = document.getElementById('logoutButton');
+
+  if (logoutBtn) logoutBtn.onclick = () => netlifyIdentity.logout();
+
+// 1. Инициализация при загрузке
+netlifyIdentity.on('init', user => {
+    updateAuthUI(user);
+});
+
+// 2. Событие входа (срабатывает ОДИН РАЗ при логине)
+// 2. Событие входа (срабатывает ОДИН РАЗ при логине)
+netlifyIdentity.on('login', user => {
+    updateAuthUI(user);
+    netlifyIdentity.close(); // Просто закрываем окно входа
+    console.log("Успешный вход:", user.email);
+    loadProfile();
+});
+
+// 3. Событие выхода
+netlifyIdentity.on('logout', () => {
+    updateAuthUI(null);
+    console.log("Выход из аккаунта");
+    // При выходе можно перекинуть на главную, это не вызовет цикла
+    window.location.href = 'index.html'; 
+});
+
+function updateAuthUI(user) {
+    const loginBtn = document.getElementById('loginButton');
+    const regBtn = document.getElementById('registerButton');
+    const profBtn = document.getElementById('profileButton');
+    const logoutBtn = document.getElementById('logoutButton');
+    const userInfo = document.getElementById('userInfo');
+
+    if (user) {
+        // Убираем кнопки входа, показываем профиль
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (regBtn) regBtn.style.display = 'none';
+        if (profBtn) profBtn.style.display = 'inline-block';
+        if (logoutBtn) logoutBtn.style.display = 'inline-block';
+        
+        if (userInfo) {
+            userInfo.style.display = 'inline';
+            userInfo.textContent = user.user_metadata?.full_name || user.email.split('@')[0];
+        }
+    } else {
+        // Показываем кнопки входа для гостя
+        if (loginBtn) loginBtn.style.display = 'inline-block';
+        if (regBtn) regBtn.style.display = 'inline-block';
+        if (profBtn) profBtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        if (userInfo) userInfo.style.display = 'none';
+    }
+}
+
+// Ждем загрузки виджета
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Привязка кликов (с защитой от перезагрузки страницы браузером)
+    const loginBtn = document.getElementById('loginButton');
+    const regBtn = document.getElementById('registerButton');
+    const logoutBtn = document.getElementById('logoutButton');
+
+    if (loginBtn) loginBtn.onclick = (e) => { e.preventDefault(); netlifyIdentity.open('login'); };
+    if (regBtn) regBtn.onclick = (e) => { e.preventDefault(); netlifyIdentity.open('signup'); };
+    if (logoutBtn) logoutBtn.onclick = (e) => { e.preventDefault(); netlifyIdentity.logout(); };
+
+    // 2. Важный момент: проверяем статус СРАЗУ, если виджет уже готов
+    const currentUser = netlifyIdentity.currentUser();
+    if (currentUser) {
+        updateAuthUI(currentUser);
+        loadProfile();
+    }
+});
+
+// 1. Инициализация при загрузке
+netlifyIdentity.on('init', user => {
+    updateAuthUI(user);
+});
+
+// 2. Событие входа (срабатывает ОДИН РАЗ при логине)
+netlifyIdentity.on('login', user => {
+    updateAuthUI(user);
+    netlifyIdentity.close(); // Просто закрываем окно входа
+    console.log("Успешный вход:", user.email);
+    loadProfile();
+});
+
+// 3. Событие выхода
+netlifyIdentity.on('logout', () => {
+    updateAuthUI(null);
+    console.log("Выход из аккаунта");
+    // При выходе можно перекинуть на главную, это не вызовет цикла
+    window.location.href = 'index.html'; 
+});
+</script>
+</body>
+</html>
